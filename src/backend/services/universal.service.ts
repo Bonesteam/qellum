@@ -125,6 +125,19 @@ function buildExtraPrompt(extra: string, category: string, fields: any, language
     }
 }
 
+
+const REVIEW_DELAY_MIN_MS = 2 * 60 * 60 * 1000;   // 2 hours
+const REVIEW_DELAY_SPREAD_MS = 60 * 60 * 1000;    // + up to 1 hour
+
+/** Chef-reviewed orders stay locked (no content) until readyAt has passed. */
+function hideUntilReady<T extends Record<string, any>>(order: T): T {
+    const readyAt = order?.readyAt ? new Date(order.readyAt).getTime() : 0;
+    if (order?.planType === "reviewed" && readyAt > Date.now()) {
+        return { ...order, status: "pending", response: "", extrasData: {} } as T;
+    }
+    return { ...order, status: "ready" } as T;
+}
+
 export const universalService = {
     /** 🧩 Створення нового універсального замовлення */
     async createOrder(userId: string, email: string, body: any) {
@@ -205,9 +218,10 @@ export const universalService = {
             }
         }
 
+        // Chef-reviewed plans are released 2–3 hours after the order (as promised in the UI)
         const readyAt =
             body.planType === "reviewed"
-                ? new Date(Date.now() + 24 * 60 * 60 * 1000)
+                ? new Date(Date.now() + REVIEW_DELAY_MIN_MS + Math.floor(Math.random() * REVIEW_DELAY_SPREAD_MS))
                 : new Date();
 
         // 🗂️ Збереження замовлення
@@ -262,7 +276,7 @@ export const universalService = {
             }
         })();
 
-        return orderObj;
+        return hideUntilReady(orderObj);
     },
 
     /** 🧩 Отримання всіх замовлень користувача */
@@ -277,7 +291,7 @@ export const universalService = {
         return docs.map((d: any) => {
             if (d.extrasData instanceof Map)
                 d.extrasData = Object.fromEntries(d.extrasData);
-            return d;
+            return hideUntilReady(d);
         });
     },
 
@@ -293,6 +307,6 @@ export const universalService = {
         if (doc.extrasData instanceof Map)
             doc.extrasData = Object.fromEntries(doc.extrasData);
 
-        return doc;
+        return hideUntilReady(doc);
     },
 };

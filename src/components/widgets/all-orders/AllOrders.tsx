@@ -31,6 +31,17 @@ const AllOrders: React.FC = () => {
 
     const formatId = (id: any) => id?.toString().slice(-6);
 
+    // Chef-reviewed plans unlock at readyAt (2–3 hours after the order)
+    const isLocked = (order: UniversalOrderType) =>
+        order.planType === "reviewed" && !!order.readyAt && new Date(order.readyAt as any).getTime() > Date.now();
+
+    const timeLeft = (readyAt: string | Date) => {
+        const ms = new Date(readyAt as any).getTime() - Date.now();
+        const h = Math.floor(ms / 3600000);
+        const m = Math.max(1, Math.ceil((ms % 3600000) / 60000));
+        return h > 0 ? `Ready in ${h}h ${m}m` : `Ready in ${m}m`;
+    };
+
     // Map raw category keys to site-themed, human-friendly labels
     const categoryLabel = (key?: string) => {
         if (!key) return "General";
@@ -136,13 +147,23 @@ const AllOrders: React.FC = () => {
                       {order.planType === "reviewed" ? "Chef Plan" : "AI Plan"}
                     </span>
                                     </div>
-                                    <button
-                                        className={styles.downloadBtn}
-                                        onClick={() => handleDownloadUniversal(order)}
-                                        aria-label="Download"
-                                    >
-                                        <FaFileDownload/>
-                                    </button>
+                                    {isLocked(order) ? (
+                                        <span
+                                            className={styles.downloadBtn}
+                                            title="Your chef is reviewing this plan"
+                                            style={{ width: "auto", padding: "0 10px", fontSize: 13, gap: 6, cursor: "default" }}
+                                        >
+                                            <FaRegClock/> {timeLeft(order.readyAt)}
+                                        </span>
+                                    ) : (
+                                        <button
+                                            className={styles.downloadBtn}
+                                            onClick={() => handleDownloadUniversal(order)}
+                                            aria-label="Download"
+                                        >
+                                            <FaFileDownload/>
+                                        </button>
+                                    )}
                                 </div>
 
                                 <div className={styles.cardBody}>

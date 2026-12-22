@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { Formik, Form, Field } from "formik";
+import React, { useEffect, useState } from "react";
+import { Formik, Form, Field, useFormikContext } from "formik";
 import * as Yup from "yup";
 import Select from "@mui/joy/Select";
 import Option from "@mui/joy/Option";
@@ -60,6 +60,34 @@ const EXTRA_CATEGORIES = {
         { name: "specialOccasionMenu",label: "Special occasion menu (1-day)", cost: 12 },
     ],
 };
+
+const FIELD_LABELS: Record<string, string> = {
+    fullName: "Full Name",
+    goal: "Dietary Goal",
+    dietaryPreference: "Dietary Preference",
+    days: "Duration",
+    planType: "Plan type",
+};
+
+/** Show which required fields are empty after a submit attempt and scroll to the first one. */
+function ValidationNotice({ onInvalid }: { onInvalid: (msg: string) => void }) {
+    const { submitCount, isValid, errors } = useFormikContext<Record<string, unknown>>();
+    useEffect(() => {
+        if (!submitCount || isValid) return;
+        const keys = Object.keys(errors);
+        if (!keys.length) return;
+        onInvalid(`Please fill in: ${keys.map((k) => FIELD_LABELS[k] || k).join(", ")}`);
+        const el = document.querySelector<HTMLElement>(`[data-field="${keys[0]}"]`);
+        if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+            el.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [submitCount]);
+    return null;
+}
+
+const errorTextStyle: React.CSSProperties = { color: "#c62828", fontSize: 13, marginTop: 4 };
 
 const schema = Yup.object().shape({
     fullName:          Yup.string().required("Required"),
@@ -201,12 +229,13 @@ const MealPlannerForm: React.FC<{ onSuccess?: () => void }> = ({ onSuccess }) =>
                 }
             }}
         >
-            {({ values, setFieldValue, setValues }) => {
+            {({ values, setFieldValue, setValues, errors, submitCount }) => {
                 // ✅ Той самий calcTokens — UI і submit завжди показують однакове число
                 const { packageBase, extraCost, durationCost, languageCost, total } = calcTokens(values);
 
                 return (
                     <Form className={styles.form}>
+                        <ValidationNotice onInvalid={(msg) => showAlert("Missing information", msg, "error")} />
                         <header className={styles.header}>
                             <h2>Meal Plan Configuration</h2>
                             <p>
@@ -229,17 +258,20 @@ const MealPlannerForm: React.FC<{ onSuccess?: () => void }> = ({ onSuccess }) =>
                         <div className={styles.grid}>
                             <div className={styles.block}>
                                 <h3>Personal Information</h3>
-                                <div className={styles.inputGroup}>
+                                <div className={styles.inputGroup} data-field="fullName">
                                     <label>Full Name</label>
-                                    <Field name="fullName" as={Input} placeholder="Enter your name" />
+                                    <Field name="fullName" as={Input} placeholder="Enter your name" error={Boolean(submitCount && errors.fullName)} />
+                                    {submitCount > 0 && errors.fullName && <div style={errorTextStyle}>Please enter your name</div>}
                                 </div>
-                                <div className={styles.inputGroup}>
+                                <div className={styles.inputGroup} data-field="goal">
                                     <label>Dietary Goal</label>
                                     <Field
                                         name="goal"
                                         as={Input}
                                         placeholder="e.g. Weight loss, muscle gain, maintain weight"
+                                        error={Boolean(submitCount && errors.goal)}
                                     />
+                                    {submitCount > 0 && errors.goal && <div style={errorTextStyle}>Please enter your dietary goal</div>}
                                 </div>
                                 <div className={styles.inputGroup}>
                                     <label>Dietary Preference</label>

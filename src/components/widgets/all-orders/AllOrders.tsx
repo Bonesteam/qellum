@@ -143,10 +143,10 @@ const AllOrders: React.FC = () => {
                                     {isLocked(order) ? (
                                         <span
                                             className={styles.downloadBtn}
-                                            title="Your chef is preparing this plan. It usually takes 2–3 hours."
+                                            title="Your plan will be ready within 2–3 hours"
                                             style={{ width: "auto", padding: "0 10px", fontSize: 13, gap: 6, cursor: "default" }}
                                         >
-                                            <FaRegClock/> Chef is cooking…
+                                            👨‍🍳 Chef is cooking…
                                         </span>
                                     ) : (
                                         <button

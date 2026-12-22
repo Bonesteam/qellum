@@ -11,6 +11,7 @@ import { I18nProvider } from "@/context/i18nContext";
 import { AllOrdersProvider } from "@/context/AllOrdersContext";
 import { CurrencyProvider } from "@/context/CurrencyContext";
 import ScrollReveal from "@/components/features/scroll-reveal/ScrollReveal";
+import SessionWatcher from "@/components/features/session-watcher/SessionWatcher";
 
 function Layout({ children }: { children: React.ReactNode }) {
     return (
@@ -37,6 +38,7 @@ function Layout({ children }: { children: React.ReactNode }) {
             `}</style>
         </head>
         <body>
+        <SessionWatcher />
         <I18nProvider>
             <AlertProvider>
                 <AllOrdersProvider>

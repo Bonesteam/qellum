@@ -56,7 +56,7 @@ export const footerContent = {
     ],
     contact: {
         email: "info@qellum.co.uk",
-        phone: "+44 7457 423001",
+        phone: "+447575535887",
         address: "Academy House, 11 Dunraven Place, Bridgend, Mid Glamorgan, United Kingdom, CF31 1JF",
     },
 
@@ -66,7 +66,7 @@ export const footerContent = {
         vatNumber: process.env.NEXT_PUBLIC_COMPANY_VAT || null,
         address: "Academy House, 11 Dunraven Place, Bridgend, Mid Glamorgan, United Kingdom, CF31 1JF",
         email: "info@qellum.co.uk",
-        phone: "+44 7457 423001",
+        phone: "+447575535887",
     },
     socials: [],
 };
